@@ -1,0 +1,110 @@
+======================================================================
+  BENCHMARK : MongoDB vs RavenDB (Google Books - 6810 documents)
+======================================================================
+
+📚 Dataset chargé : 6810 documents
+🔄 Nombre de runs par opération : 5
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1️⃣  IMPORT (6810 documents)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 584.90 ms | RAM: 4.33 MB | CPU: 31.9%
+  RavenDB  : 1.730 s | RAM: 0.0 KB | CPU: 9.4%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2️⃣  CREATE (insertion d'un document)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 21.78 ms | RAM: 0.0 KB | CPU: 73.1%
+  RavenDB  : 94.03 ms | RAM: 0.0 KB | CPU: 14.8%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3️⃣  READ (lecture d'un document par titre)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 18.78 ms | RAM: 7.2 KB | CPU: 90.6%
+  RavenDB  : 2.71 ms | RAM: 0.0 KB | CPU: 69.0%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4️⃣  UPDATE (modification d'un document)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 14.91 ms | RAM: 64.8 KB | CPU: 91.8%
+  RavenDB  : 6.96 ms | RAM: 0.0 KB | CPU: 68.2%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5️⃣  DELETE (suppression d'un document)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 22.28 ms | RAM: 0.0 KB | CPU: 61.5%
+  RavenDB  : 106.57 ms | RAM: 8.0 KB | CPU: 7.3%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6️⃣  EXPORT (exportation de tous les documents)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 297.77 ms | RAM: 1.82 MB | CPU: 68.3%
+  RavenDB  : 299.50 ms | RAM: 0.0 KB | CPU: 69.0%
+
+======================================================================
+  TABLEAU RÉCAPITULATIF
+======================================================================
+
+Opération    | MongoDB (temps)    | RavenDB (temps)    | MongoDB (RAM)   | RavenDB (RAM)   | MongoDB (CPU)   | RavenDB (CPU)   | Gagnant (temps)   
+---------------------------------------------------------------------------------------------------------------------------------------------------
+Import       | 584.90 ms          | 1.730 s            | 4.33 MB         | 0.0 KB          | 31.9%           | 9.4%            | MongoDB ✅         
+Create       | 21.78 ms           | 94.03 ms           | 0.0 KB          | 0.0 KB          | 73.1%           | 14.8%           | MongoDB ✅         
+Read         | 18.78 ms           | 2.71 ms            | 7.2 KB          | 0.0 KB          | 90.6%           | 69.0%           | RavenDB ✅         
+Update       | 14.91 ms           | 6.96 ms            | 64.8 KB         | 0.0 KB          | 91.8%           | 68.2%           | RavenDB ✅         
+Delete       | 22.28 ms           | 106.57 ms          | 0.0 KB          | 8.0 KB          | 61.5%           | 7.3%            | MongoDB ✅         
+Export       | 297.77 ms          | 299.50 ms          | 1.82 MB         | 0.0 KB          | 68.3%           | 69.0%           | MongoDB ✅         
+
+📊 Résultats bruts sauvegardés dans : /home/albert/Courses_France/DSP/NoSQL_Benchmark/benchmark_results_mongo_raven.json
+
+======================================================================
+  MARKDOWN (pour copier dans Rapport.md)
+======================================================================
+
+#### Import
+
+| KPI | MongoDB | RavenDB | Gagnant |
+|-----|---------|---------|---------|
+| Temps d'exécution | 584.90 ms | 1.730 s | MongoDB ✅ |
+| RAM consommée | 4.33 MB | 0.0 KB | RavenDB ✅ |
+| CPU consommé | 31.9% | 9.4% | RavenDB ✅ |
+
+#### Create
+
+| KPI | MongoDB | RavenDB | Gagnant |
+|-----|---------|---------|---------|
+| Temps d'exécution | 21.78 ms | 94.03 ms | MongoDB ✅ |
+| RAM consommée | 0.0 KB | 0.0 KB | Égalité |
+| CPU consommé | 73.1% | 14.8% | RavenDB ✅ |
+
+#### Read
+
+| KPI | MongoDB | RavenDB | Gagnant |
+|-----|---------|---------|---------|
+| Temps d'exécution | 18.78 ms | 2.71 ms | RavenDB ✅ |
+| RAM consommée | 7.2 KB | 0.0 KB | RavenDB ✅ |
+| CPU consommé | 90.6% | 69.0% | RavenDB ✅ |
+
+#### Update
+
+| KPI | MongoDB | RavenDB | Gagnant |
+|-----|---------|---------|---------|
+| Temps d'exécution | 14.91 ms | 6.96 ms | RavenDB ✅ |
+| RAM consommée | 64.8 KB | 0.0 KB | RavenDB ✅ |
+| CPU consommé | 91.8% | 68.2% | RavenDB ✅ |
+
+#### Delete
+
+| KPI | MongoDB | RavenDB | Gagnant |
+|-----|---------|---------|---------|
+| Temps d'exécution | 22.28 ms | 106.57 ms | MongoDB ✅ |
+| RAM consommée | 0.0 KB | 8.0 KB | MongoDB ✅ |
+| CPU consommé | 61.5% | 7.3% | RavenDB ✅ |
+
+#### Export
+
+| KPI | MongoDB | RavenDB | Gagnant |
+|-----|---------|---------|---------|
+| Temps d'exécution | 297.77 ms | 299.50 ms | MongoDB ✅ |
+| RAM consommée | 1.82 MB | 0.0 KB | RavenDB ✅ |
+| CPU consommé | 68.3% | 69.0% | MongoDB ✅ |
+

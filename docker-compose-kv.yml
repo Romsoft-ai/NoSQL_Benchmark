@@ -1,0 +1,42 @@
+version: '3.3'
+
+# ============================================================
+#  Etude 2 - Bases de donnees Cle-Valeur
+#  DynamoDB Local  +  Riak KV
+# ============================================================
+
+services:
+
+  # ---- DynamoDB Local (Amazon) - mode inMemory ----
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    container_name: dynamodb-local
+    ports:
+      - "8000:8000"
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
+    networks:
+      - kv-benchmark
+    restart: unless-stopped
+
+  # ---- Riak KV ----
+  riak:
+    image: basho/riak-kv:latest
+    container_name: riak-kv
+    ports:
+      - "8087:8087"
+      - "8098:8098"
+    environment:
+      - CLUSTER_NAME=riakkv
+    volumes:
+      - riak_data:/var/lib/riak
+    networks:
+      - kv-benchmark
+    restart: unless-stopped
+
+volumes:
+  riak_data:
+    driver: local
+
+networks:
+  kv-benchmark:
+    driver: bridge

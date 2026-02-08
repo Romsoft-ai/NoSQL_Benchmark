@@ -1,0 +1,102 @@
+nohup: ignoring input
+============================================================
+  BENCHMARK : DynamoDB Local vs Riak KV
+  Dataset : Google Books — 6810 livres (clé-valeur)
+  Runs per operation : 5
+============================================================
+
+Chargement du dataset : /home/albert/Courses_France/DSP/NoSQL_Benchmark/datasets/google_books/books_kv.json
+  6810 paires clé-valeur chargées.
+
+▶ 1/6 Import (6810 documents)…
+
+────────────────────────────────────────────────────────────
+  1. IMPORT (6810 docs)
+────────────────────────────────────────────────────────────
+  Metric                   DynamoDB         Riak       Winner
+  Time (ms)                  2801.2      50961.7     DynamoDB
+  RAM (MB)                     3.82         0.00         Riak
+  CPU (%)                      52.4         42.6         Riak
+  DynamoDB result: 6810
+  Riak result:     6810
+
+▶ 2/6 Create (1 document)…
+
+────────────────────────────────────────────────────────────
+  2. CREATE (1 doc)
+────────────────────────────────────────────────────────────
+  Metric                   DynamoDB         Riak       Winner
+  Time (ms)                    15.6          9.3         Riak
+  RAM (MB)                     0.00         0.00         Riak
+  CPU (%)                      69.7         47.9         Riak
+  DynamoDB result: 9999999999999
+  Riak result:     9999999999999
+
+▶ 3/6 Read (1 document par clé)…
+
+────────────────────────────────────────────────────────────
+  3. READ (1 doc by key)
+────────────────────────────────────────────────────────────
+  Metric                   DynamoDB         Riak       Winner
+  Time (ms)                     8.5          2.7         Riak
+  RAM (MB)                     0.00         0.00         Riak
+  CPU (%)                      97.6          0.0         Riak
+  DynamoDB result: Gilead
+  Riak result:     Gilead
+
+▶ 4/6 Update (1 document)…
+
+────────────────────────────────────────────────────────────
+  4. UPDATE (1 doc)
+────────────────────────────────────────────────────────────
+  Metric                   DynamoDB         Riak       Winner
+  Time (ms)                    21.7          6.9         Riak
+  RAM (MB)                     0.00         0.00         Riak
+  CPU (%)                      54.1         57.9     DynamoDB
+  DynamoDB result: True
+  Riak result:     True
+
+▶ 5/6 Delete (1 document)…
+
+────────────────────────────────────────────────────────────
+  5. DELETE (1 doc)
+────────────────────────────────────────────────────────────
+  Metric                   DynamoDB         Riak       Winner
+  Time (ms)                    10.0          7.8         Riak
+  RAM (MB)                     0.00         0.00         Riak
+  CPU (%)                      80.1         45.5         Riak
+  DynamoDB result: True
+  Riak result:     True
+
+▶ 6/6 Export (tous les documents)…
+
+────────────────────────────────────────────────────────────
+  6. EXPORT (all docs)
+────────────────────────────────────────────────────────────
+  Metric                   DynamoDB         Riak       Winner
+  Time (ms)                   855.5      17735.1     DynamoDB
+  RAM (MB)                     5.75         0.00         Riak
+  CPU (%)                      61.0         53.0         Riak
+  DynamoDB result: 6810
+  Riak result:     6810
+
+============================================================
+  RÉSUMÉ — Temps d'exécution moyen
+============================================================
+  Opération         DynamoDB (ms)       Riak (ms)      Gagnant
+  ─────────────────────────────────────────────────────────
+  IMPORT                   2801.2         50961.7     DynamoDB
+  CREATE                     15.6             9.3         Riak
+  READ                        8.5             2.7         Riak
+  UPDATE                     21.7             6.9         Riak
+  DELETE                     10.0             7.8         Riak
+  EXPORT                    855.5         17735.1     DynamoDB
+
+  🏆 DynamoDB : 2/6 victoires
+  🏆 Riak     : 4/6 victoires
+
+  Résultats sauvegardés : /home/albert/Courses_France/DSP/NoSQL_Benchmark/results/benchmark_results_dynamo_riak.json
+
+============================================================
+  BENCHMARK TERMINÉ
+============================================================

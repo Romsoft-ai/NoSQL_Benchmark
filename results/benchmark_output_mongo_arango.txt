@@ -1,0 +1,110 @@
+======================================================================
+  BENCHMARK : MongoDB vs ArangoDB (Google Books - 6810 documents)
+======================================================================
+
+📚 Dataset chargé : 6810 documents
+🔄 Nombre de runs par opération : 5
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1️⃣  IMPORT (6810 documents)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 334.39 ms | RAM: 4.52 MB | CPU: 36.8%
+  ArangoDB : 181.01 ms | RAM: 2.67 MB | CPU: 41.8%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2️⃣  CREATE (insertion d'un document)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 20.76 ms | RAM: 0.0 KB | CPU: 70.1%
+  ArangoDB : 8.51 ms | RAM: 0.0 KB | CPU: 64.6%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3️⃣  READ (lecture d'un document par titre)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 14.68 ms | RAM: 0.0 KB | CPU: 94.3%
+  ArangoDB : 4.50 ms | RAM: 0.0 KB | CPU: 95.3%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4️⃣  UPDATE (modification d'un document)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 41.06 ms | RAM: 48.8 KB | CPU: 77.8%
+  ArangoDB : 7.28 ms | RAM: 0.0 KB | CPU: 62.1%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5️⃣  DELETE (suppression d'un document)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 24.09 ms | RAM: 21.6 KB | CPU: 66.8%
+  ArangoDB : 20.52 ms | RAM: 12.0 KB | CPU: 53.4%
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6️⃣  EXPORT (exportation de tous les documents)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MongoDB  : 223.90 ms | RAM: 1.19 MB | CPU: 85.2%
+  ArangoDB : 203.06 ms | RAM: 0.0 KB | CPU: 75.9%
+
+======================================================================
+  TABLEAU RÉCAPITULATIF
+======================================================================
+
+Opération    | MongoDB (temps)    | ArangoDB (temps)   | MongoDB (RAM)   | ArangoDB (RAM)  | MongoDB (CPU)   | ArangoDB (CPU)  | Gagnant (temps)   
+---------------------------------------------------------------------------------------------------------------------------------------------------
+Import       | 334.39 ms          | 181.01 ms          | 4.52 MB         | 2.67 MB         | 36.8%           | 41.8%           | ArangoDB ✅        
+Create       | 20.76 ms           | 8.51 ms            | 0.0 KB          | 0.0 KB          | 70.1%           | 64.6%           | ArangoDB ✅        
+Read         | 14.68 ms           | 4.50 ms            | 0.0 KB          | 0.0 KB          | 94.3%           | 95.3%           | ArangoDB ✅        
+Update       | 41.06 ms           | 7.28 ms            | 48.8 KB         | 0.0 KB          | 77.8%           | 62.1%           | ArangoDB ✅        
+Delete       | 24.09 ms           | 20.52 ms           | 21.6 KB         | 12.0 KB         | 66.8%           | 53.4%           | ArangoDB ✅        
+Export       | 223.90 ms          | 203.06 ms          | 1.19 MB         | 0.0 KB          | 85.2%           | 75.9%           | ArangoDB ✅        
+
+📊 Résultats bruts sauvegardés dans : /home/albert/Courses_France/DSP/NoSQL_Benchmark/benchmark_results.json
+
+======================================================================
+  MARKDOWN (pour copier dans Rapport.md)
+======================================================================
+
+#### Import
+
+| KPI | MongoDB | ArangoDB | Gagnant |
+|-----|---------|----------|---------|
+| Temps d'exécution | 334.39 ms | 181.01 ms | ArangoDB ✅ |
+| RAM consommée | 4.52 MB | 2.67 MB | ArangoDB ✅ |
+| CPU consommé | 36.8% | 41.8% | MongoDB ✅ |
+
+#### Create
+
+| KPI | MongoDB | ArangoDB | Gagnant |
+|-----|---------|----------|---------|
+| Temps d'exécution | 20.76 ms | 8.51 ms | ArangoDB ✅ |
+| RAM consommée | 0.0 KB | 0.0 KB | Égalité |
+| CPU consommé | 70.1% | 64.6% | ArangoDB ✅ |
+
+#### Read
+
+| KPI | MongoDB | ArangoDB | Gagnant |
+|-----|---------|----------|---------|
+| Temps d'exécution | 14.68 ms | 4.50 ms | ArangoDB ✅ |
+| RAM consommée | 0.0 KB | 0.0 KB | Égalité |
+| CPU consommé | 94.3% | 95.3% | MongoDB ✅ |
+
+#### Update
+
+| KPI | MongoDB | ArangoDB | Gagnant |
+|-----|---------|----------|---------|
+| Temps d'exécution | 41.06 ms | 7.28 ms | ArangoDB ✅ |
+| RAM consommée | 48.8 KB | 0.0 KB | ArangoDB ✅ |
+| CPU consommé | 77.8% | 62.1% | ArangoDB ✅ |
+
+#### Delete
+
+| KPI | MongoDB | ArangoDB | Gagnant |
+|-----|---------|----------|---------|
+| Temps d'exécution | 24.09 ms | 20.52 ms | ArangoDB ✅ |
+| RAM consommée | 21.6 KB | 12.0 KB | ArangoDB ✅ |
+| CPU consommé | 66.8% | 53.4% | ArangoDB ✅ |
+
+#### Export
+
+| KPI | MongoDB | ArangoDB | Gagnant |
+|-----|---------|----------|---------|
+| Temps d'exécution | 223.90 ms | 203.06 ms | ArangoDB ✅ |
+| RAM consommée | 1.19 MB | 0.0 KB | ArangoDB ✅ |
+| CPU consommé | 85.2% | 75.9% | ArangoDB ✅ |
+

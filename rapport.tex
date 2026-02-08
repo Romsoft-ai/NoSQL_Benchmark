@@ -1,0 +1,622 @@
+\documentclass[12pt,a4paper]{report}
+
+% ── Encodage et langue ──────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+
+% ── Mise en page ────────────────────────────────────────────
+\usepackage[margin=2.5cm, headheight=14.5pt]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% ── Tableaux ────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{multirow}
+
+% ── Couleurs et liens ───────────────────────────────────────
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=MidnightBlue,
+    urlcolor=MidnightBlue,
+    citecolor=MidnightBlue
+}
+
+% ── En-têtes / pieds de page ────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small Benchmarking NoSQL}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ── Titres ──────────────────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{30pt}
+
+% ── Listes ──────────────────────────────────────────────────
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.5em}
+
+% ── Code / monospace ────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!8},
+    rulecolor=\color{gray!40}
+}
+
+% ── Commandes personnalisées ────────────────────────────────
+\newcommand{\gagnant}[1]{\textbf{#1}}
+\newcommand{\cellwin}[1]{\cellcolor{green!12}\textbf{#1}}
+\newcommand{\metriq}[1]{\textit{#1}}
+
+% ── Alternance de couleurs dans les tableaux ────────────────
+\rowcolors{2}{gray!6}{white}
+
+% ═════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Page de garde ───────────────────────────────────────────
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+
+{\scshape\LARGE Universit\'e -- Formation DSP \par}
+\vspace{1.5cm}
+
+\rule{\textwidth}{1.2pt}\\[0.5cm]
+{\Huge\bfseries \'Etude de Benchmarking\\[0.3cm] des Bases de Donn\'ees NoSQL\par}
+\rule{\textwidth}{1.2pt}
+
+\vspace{2cm}
+
+{\Large
+\begin{tabular}{rl}
+\textbf{Auteur}     & Albert \\[4pt]
+\textbf{Date}       & F\'evrier 2026 \\[4pt]
+\textbf{Dataset}    & Google Books (6\,810 livres) \\[4pt]
+\textbf{Ech\'eance} & 16 f\'evrier 2026 \\
+\end{tabular}
+}
+
+\vspace{2cm}
+
+{\large
+\textit{\'Etude comparative des performances de huit bases de donn\'ees NoSQL\\
+regroup\'ees en quatre cat\'egories : orient\'ees documents, cl\'e-valeur,\\
+orient\'ees colonnes et orient\'ees graphes.}
+}
+
+\vfill
+{\small Environnement : Docker $\cdot$ Python 3.11 $\cdot$ Linux Ubuntu}
+\end{titlepage}
+
+% ── Table des matières ──────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ═════════════════════════════════════════════════════════════
+%   PARTIE I : BDDs ORIENTÉES DOCUMENTS
+% ═════════════════════════════════════════════════════════════
+\chapter{BDDs orient\'ees documents}
+\label{chap:documents}
+
+% ─────────────────────────────────────────────────────────────
+\section{Introduction}
+
+Dans cette premi\`ere \'etude, nous comparons trois bases de donn\'ees NoSQL orient\'ees documents : \textbf{MongoDB}, \textbf{ArangoDB} et \textbf{RavenDB}. L'objectif est d'analyser leurs performances \`a travers diff\'erents sc\'enarios de benchmark portant sur le m\^eme jeu de donn\'ees (Google Books, 6\,810 documents).
+
+% ─────────────────────────────────────────────────────────────
+\section{Pr\'esentation des bases de donn\'ees}
+
+\subsection{MongoDB}
+MongoDB est une base de donn\'ees NoSQL orient\'ee documents utilisant le format BSON (similaire \`a JSON) pour le stockage des donn\'ees. Elle est largement utilis\'ee pour sa flexibilit\'e, sa scalabilit\'e et sa facilit\'e d'int\'egration.
+
+\subsection{ArangoDB}
+ArangoDB est une base de donn\'ees multi-mod\`ele, supportant les mod\`eles document, graphe et cl\'e-valeur. Elle permet de manipuler des documents JSON et offre des fonctionnalit\'es avanc\'ees pour les requ\^etes complexes via son langage AQL.
+
+\subsection{RavenDB}
+RavenDB est une base de donn\'ees NoSQL orient\'ee documents, con\c{c}ue pour la performance, la simplicit\'e d'utilisation et la s\'ecurit\'e. Elle propose des fonctionnalit\'es de r\'eplication, de sauvegarde et d'indexation automatique.
+
+% ─────────────────────────────────────────────────────────────
+\section{M\'ethodologie}
+
+\begin{enumerate}
+    \item Installation et configuration de chaque SGBD via Docker.
+    \item Importation du jeu de donn\'ees Google Books (6\,810 livres).
+    \item R\'ealisation des op\'erations CRUD et export.
+    \item Mesure des performances (temps d'ex\'ecution, RAM, CPU) avec les modules Python \texttt{time} et \texttt{psutil}.
+    \item Analyse comparative des r\'esultats (moyenne de 5 ex\'ecutions par op\'eration).
+\end{enumerate}
+
+% ─────────────────────────────────────────────────────────────
+\section{Infrastructure et configuration}
+
+\subsection{Environnement de test}
+\begin{itemize}
+    \item \textbf{OS} : Linux (Ubuntu)
+    \item \textbf{Python} : 3.11 (environnement Conda \texttt{nosql\_benchmark})
+    \item \textbf{Docker} : Conteneurs orchestr\'es via \texttt{docker-compose.yml}
+    \item \textbf{Dataset} : Google Books (\texttt{books.json}, 6\,810 documents)
+\end{itemize}
+
+\subsection{Configuration des services Docker}
+
+\begin{table}[H]
+\centering
+\caption{Configuration Docker -- \'Etude 1 (orient\'ees documents)}
+\begin{tabular}{llll}
+\toprule
+\textbf{Service} & \textbf{Image} & \textbf{Port} & \textbf{Driver Python} \\
+\midrule
+MongoDB  & \texttt{mongo:6.0}           & 27018 & \texttt{pymongo} \\
+ArangoDB & \texttt{arangodb:latest}      & 8529  & \texttt{python-arango} \\
+RavenDB  & \texttt{ravendb/ravendb:latest} & 8081  & \texttt{requests} (HTTP REST) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Importation des donn\'ees}
+\begin{itemize}
+    \item \textbf{MongoDB} : import via \texttt{insert\_many} (driver \texttt{pymongo}), 6\,810 documents import\'es.
+    \item \textbf{ArangoDB} : import via \texttt{import\_bulk} (driver \texttt{python-arango}), cr\'eation automatique de la base, 6\,810 documents import\'es.
+    \item \textbf{RavenDB} : import via l'API REST batch (lots de 500 documents), 6\,810 documents import\'es.
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────
+\section{Benchmark MongoDB vs ArangoDB}
+
+\subsection{R\'esultats d\'etaill\'es}
+
+\begin{table}[H]
+\centering
+\caption{MongoDB vs ArangoDB -- Temps d'ex\'ecution}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Op\'eration} & \textbf{MongoDB} & \textbf{ArangoDB} & \textbf{Gagnant} \\
+\midrule
+Import (6\,810 docs) & 334,39 ms & \cellwin{181,01 ms} & ArangoDB \\
+Create (1 doc)       & 20,76 ms  & \cellwin{8,51 ms}   & ArangoDB \\
+Read (1 doc)         & 14,68 ms  & \cellwin{4,50 ms}   & ArangoDB \\
+Update (1 doc)       & 41,06 ms  & \cellwin{7,28 ms}   & ArangoDB \\
+Delete (1 doc)       & 24,09 ms  & \cellwin{20,52 ms}  & ArangoDB \\
+Export (tous)        & 223,90 ms & \cellwin{203,06 ms} & ArangoDB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{MongoDB vs ArangoDB -- Consommation RAM et CPU}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Op\'eration} & \textbf{MongoDB (RAM)} & \textbf{ArangoDB (RAM)} & \textbf{MongoDB (CPU)} & \textbf{ArangoDB (CPU)} \\
+\midrule
+Import  & 4,52 MB  & 2,67 MB  & \cellwin{36,8\%} & 41,8\% \\
+Create  & 0,0 KB   & 0,0 KB   & 70,1\%           & \cellwin{64,6\%} \\
+Read    & 0,0 KB   & 0,0 KB   & \cellwin{94,3\%} & 95,3\% \\
+Update  & 48,8 KB  & \cellwin{0,0 KB} & 77,8\%    & \cellwin{62,1\%} \\
+Delete  & 21,6 KB  & \cellwin{12,0 KB} & 66,8\%   & \cellwin{53,4\%} \\
+Export  & 1,19 MB  & \cellwin{0,0 KB}  & 85,2\%   & \cellwin{75,9\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analyse}
+
+ArangoDB surpasse MongoDB sur l'ensemble des 6 op\'erations en temps d'ex\'ecution :
+\begin{itemize}
+    \item \textbf{Import} : ArangoDB est environ 1,85 fois plus rapide gr\^ace \`a sa m\'ethode \texttt{import\_bulk}.
+    \item \textbf{Read} : ArangoDB est environ 3,3 fois plus rapide. Le langage AQL se montre tr\`es performant.
+    \item \textbf{Update} : \'Ecart le plus significatif (5,6 fois plus rapide pour ArangoDB), avec \'egalement une meilleure consommation RAM et CPU.
+    \item \textbf{Export} : \'Ecart plus r\'eduit (1,1 fois), mais ArangoDB consomme quasiment z\'ero RAM c\^ot\'e client.
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────
+\section{Benchmark MongoDB vs RavenDB}
+
+\subsection{R\'esultats d\'etaill\'es}
+
+\begin{table}[H]
+\centering
+\caption{MongoDB vs RavenDB -- Temps d'ex\'ecution}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Op\'eration} & \textbf{MongoDB} & \textbf{RavenDB} & \textbf{Gagnant} \\
+\midrule
+Import (6\,810 docs) & \cellwin{584,90 ms} & 1\,730 ms  & MongoDB \\
+Create (1 doc)       & \cellwin{21,78 ms}  & 94,03 ms   & MongoDB \\
+Read (1 doc)         & 18,78 ms            & \cellwin{2,71 ms} & RavenDB \\
+Update (1 doc)       & 14,91 ms            & \cellwin{6,96 ms} & RavenDB \\
+Delete (1 doc)       & \cellwin{22,28 ms}  & 106,57 ms  & MongoDB \\
+Export (tous)        & \cellwin{297,77 ms} & 299,50 ms  & MongoDB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{MongoDB vs RavenDB -- Consommation RAM et CPU}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Op\'eration} & \textbf{MongoDB (RAM)} & \textbf{RavenDB (RAM)} & \textbf{MongoDB (CPU)} & \textbf{RavenDB (CPU)} \\
+\midrule
+Import  & 4,33 MB  & \cellwin{0,0 KB}  & 31,9\%  & \cellwin{9,4\%} \\
+Create  & 0,0 KB   & 0,0 KB            & 73,1\%  & \cellwin{14,8\%} \\
+Read    & 7,2 KB   & \cellwin{0,0 KB}  & 90,6\%  & \cellwin{69,0\%} \\
+Update  & 64,8 KB  & \cellwin{0,0 KB}  & 91,8\%  & \cellwin{68,2\%} \\
+Delete  & \cellwin{0,0 KB} & 8,0 KB    & 61,5\%  & \cellwin{7,3\%} \\
+Export  & 1,82 MB  & \cellwin{0,0 KB}  & \cellwin{68,3\%} & 69,0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analyse}
+
+Les r\'esultats r\'ev\`elent un profil contrast\'e :
+\begin{itemize}
+    \item \textbf{MongoDB excelle en \'ecriture} : import (3 fois plus rapide), create (4,3 fois) et delete (4,8 fois), gr\^ace \`a son protocole binaire natif et son driver Python optimis\'e.
+    \item \textbf{RavenDB excelle en lecture} : read (6,9 fois plus rapide) et update (2,1 fois), gr\^ace \`a son moteur d'indexation automatique et son API PATCH avec scripting JavaScript.
+    \item \textbf{RavenDB consomme moins de ressources} c\^ot\'e client (RAM quasi nulle, CPU plus faible) car le traitement est d\'el\'egu\'e au serveur via HTTP.
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────
+\section{Synth\`ese comparative \`a trois}
+
+\subsection{Temps d'ex\'ecution}
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des temps d'ex\'ecution -- MongoDB vs ArangoDB vs RavenDB}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Op\'eration} & \textbf{MongoDB} & \textbf{ArangoDB} & \textbf{RavenDB} & \textbf{Gagnant} \\
+\midrule
+Import (6\,810 docs) & 334,39 ms & \cellwin{181,01 ms} & 1\,730 ms  & ArangoDB \\
+Create (1 doc)       & 20,76 ms  & \cellwin{8,51 ms}   & 94,03 ms   & ArangoDB \\
+Read (par titre)     & 14,68 ms  & 4,50 ms             & \cellwin{2,71 ms} & RavenDB \\
+Update (1 doc)       & 41,06 ms  & 7,28 ms             & \cellwin{6,96 ms} & RavenDB \\
+Delete (1 doc)       & 24,09 ms  & \cellwin{20,52 ms}  & 106,57 ms  & ArangoDB \\
+Export (tous)        & 223,90 ms & \cellwin{203,06 ms} & 299,50 ms  & ArangoDB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Classement par victoires}
+
+\begin{table}[H]
+\centering
+\caption{Nombre de victoires par m\'etrique}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Crit\`ere} & \textbf{ArangoDB} & \textbf{RavenDB} & \textbf{MongoDB} \\
+\midrule
+Temps d'ex\'ecution & \textbf{4/6} & 2/6 & 0/6 \\
+Consommation RAM    & 2/6 & \textbf{4/6} & 0/6 \\
+Consommation CPU    & 1/6 & \textbf{5/6} & 0/6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Profil de chaque base}
+
+\begin{table}[H]
+\centering
+\caption{Profil comparatif des trois bases orient\'ees documents}
+\small
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+\textbf{Crit\`ere} & \textbf{MongoDB} & \textbf{ArangoDB} & \textbf{RavenDB} \\
+\midrule
+Import massif      & Moyen (334 ms)      & Rapide (181 ms)     & Lent (1,73 s) \\
+Insertion unitaire & Moyen (20,8 ms)     & Rapide (8,5 ms)     & Lent (94 ms) \\
+Lecture            & Lent (14,7 ms)      & Rapide (4,5 ms)     & Tr\`es rapide (2,7 ms) \\
+Modification       & Lent (41,1 ms)      & Rapide (7,3 ms)     & Tr\`es rapide (7,0 ms) \\
+Suppression        & Moyen (24,1 ms)     & Rapide (20,5 ms)    & Lent (106,6 ms) \\
+Export             & Moyen (224 ms)      & Rapide (203 ms)     & Moyen (300 ms) \\
+RAM                & \'Elev\'ee          & Mod\'er\'ee          & Tr\`es faible \\
+CPU                & \'Elev\'e           & Mod\'er\'e           & Tr\`es faible \\
+Driver Python      & pymongo (natif)     & python-arango (natif) & requests (HTTP) \\
+Langage requ\^ete  & MQL                 & AQL                  & RQL \\
+\'Ecosyst\`eme     & Tr\`es large        & Moyen                & Moyen \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Conclusion de l'\'etude 1}
+
+\paragraph{1\textsuperscript{er} -- ArangoDB} remporte 4 op\'erations sur 6 en temps d'ex\'ecution et offre un excellent compromis entre vitesse et consommation de ressources. Sa m\'ethode \texttt{import\_bulk} et son langage AQL sont particuli\`erement efficaces. C'est la base la plus \'equilibr\'ee de cette \'etude.
+
+\paragraph{2\textsuperscript{e} -- RavenDB} excelle en lecture (2,7 ms, le plus rapide des trois) et en modification gr\^ace \`a son moteur d'indexation automatique et son API PATCH JavaScript. Il consomme \'egalement le moins de RAM et CPU c\^ot\'e client.
+
+\paragraph{3\textsuperscript{e} -- MongoDB} ne remporte aucune op\'eration en temps d'ex\'ecution dans ce benchmark, bien qu'il reste dans des performances acceptables. Son principal atout demeure son \'ecosyst\`eme extr\^emement riche et sa communaut\'e massive.
+
+\begin{table}[H]
+\centering
+\caption{Recommandations -- \'Etude 1}
+\begin{tabular}{ll}
+\toprule
+\textbf{Cas d'usage} & \textbf{Recommandation} \\
+\midrule
+Performance globale CRUD       & ArangoDB \\
+Lectures intensives            & RavenDB \\
+Import/Export massif           & ArangoDB \\
+Faible consommation ressources & RavenDB \\
+\'Ecosyst\`eme et communaut\'e & MongoDB \\
+Multi-mod\`ele (graphes + docs) & ArangoDB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bigskip
+\noindent\textit{Rappel : ces r\'esultats sont bas\'es sur un dataset de 6\,810 documents dans un environnement Docker local. Les conclusions pourraient diff\'erer avec des volumes de donn\'ees plus importants, des configurations de production optimis\'ees ou des architectures distribu\'ees.}
+
+% ═════════════════════════════════════════════════════════════
+%   PARTIE II : BDDs CLÉ-VALEUR
+% ═════════════════════════════════════════════════════════════
+\chapter{BDDs cl\'e-valeur}
+\label{chap:kv}
+
+% ─────────────────────────────────────────────────────────────
+\section{Introduction}
+
+Dans cette seconde \'etude, nous comparons deux bases de donn\'ees NoSQL de type \textbf{cl\'e-valeur} : \textbf{DynamoDB} (version locale) et \textbf{Riak KV}. Le mod\`ele cl\'e-valeur est le plus simple des mod\`eles NoSQL : chaque entr\'ee est une paire (cl\'e, valeur) o\`u la cl\'e est unique et la valeur est un blob opaque (ici un document JSON).
+
+% ─────────────────────────────────────────────────────────────
+\section{Pr\'esentation des bases de donn\'ees}
+
+\subsection{DynamoDB (Local)}
+Amazon DynamoDB est un service de base de donn\'ees cl\'e-valeur et document enti\`erement g\'er\'e par AWS. Pour ce benchmark, nous utilisons \textbf{DynamoDB Local}, une version embarqu\'ee qui s'ex\'ecute en conteneur Docker et reproduit l'API DynamoDB sans n\'ecessiter de compte AWS.
+
+\begin{itemize}
+    \item \textbf{Mod\`ele} : Cl\'e-valeur / Document
+    \item \textbf{Protocole} : API REST AWS (SDK \texttt{boto3} en Python)
+    \item \textbf{Stockage} : En m\'emoire (mode \texttt{-inMemory}) ou SQLite
+    \item \textbf{Licence} : Propri\'etaire (AWS)
+\end{itemize}
+
+\subsection{Riak KV}
+Riak KV est une base de donn\'ees cl\'e-valeur distribu\'ee, inspir\'ee du papier Amazon Dynamo. Elle est con\c{c}ue pour la haute disponibilit\'e et la tol\'erance aux partitions r\'eseau (AP dans le th\'eor\`eme CAP).
+
+\begin{itemize}
+    \item \textbf{Mod\`ele} : Cl\'e-valeur pur
+    \item \textbf{Protocole} : API HTTP REST + Protocol Buffers
+    \item \textbf{Stockage} : LevelDB / Bitcask sur disque
+    \item \textbf{Licence} : Apache 2.0 (open source)
+\end{itemize}
+
+% ─────────────────────────────────────────────────────────────
+\section{M\'ethodologie}
+
+\subsection{Mod\`ele de donn\'ees cl\'e-valeur}
+Le dataset Google Books (6\,810 livres) a \'et\'e transform\'e en paires cl\'e-valeur :
+\begin{itemize}
+    \item \textbf{Cl\'e} : \texttt{isbn13} (identifiant unique de chaque livre)
+    \item \textbf{Valeur} : document JSON complet contenant tous les champs (title, authors, categories, etc.)
+\end{itemize}
+
+\subsection{Infrastructure Docker}
+
+\begin{table}[H]
+\centering
+\caption{Configuration Docker -- \'Etude 2 (cl\'e-valeur)}
+\begin{tabular}{llll}
+\toprule
+\textbf{Service} & \textbf{Image} & \textbf{Port(s)} & \textbf{Mode} \\
+\midrule
+DynamoDB Local & \texttt{amazon/dynamodb-local} & 8000 & inMemory \\
+Riak KV        & \texttt{basho/riak-kv}         & 8087, 8098 & LevelDB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Protocole de benchmark}
+\begin{itemize}
+    \item 6 op\'erations mesur\'ees : Import, Create, Read, Update, Delete, Export.
+    \item M\'etriques : temps d'ex\'ecution (ms), consommation RAM (MB), consommation CPU (\%).
+    \item R\'ep\'etitions : 5 runs par op\'eration (3 pour Import et Export).
+    \item Client Python : \texttt{boto3} pour DynamoDB, \texttt{requests} (HTTP) pour Riak.
+\end{itemize}
+
+\subsection{D\'etails des op\'erations}
+
+\begin{table}[H]
+\centering
+\caption{Impl\'ementation des op\'erations par base}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Op\'eration} & \textbf{DynamoDB} & \textbf{Riak} \\
+\midrule
+Import  & \texttt{batch\_writer} (lots de 25)  & PUT unitaire par cl\'e \\
+Create  & \texttt{put\_item}                    & PUT HTTP \\
+Read    & \texttt{get\_item} par cl\'e          & GET HTTP par cl\'e \\
+Update  & \texttt{update\_item} (UpdateExpression) & GET + modification + PUT \\
+Delete  & \texttt{delete\_item} par cl\'e       & DELETE HTTP par cl\'e \\
+Export  & \texttt{scan} pagin\'e                & Liste des cl\'es + GET individuel \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────
+\section{R\'esultats du benchmark : DynamoDB vs Riak}
+
+\subsection{Temps d'ex\'ecution}
+
+\begin{table}[H]
+\centering
+\caption{DynamoDB vs Riak -- Temps d'ex\'ecution}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Op\'eration} & \textbf{DynamoDB (ms)} & \textbf{Riak (ms)} & \textbf{Gagnant} & \textbf{Ratio} \\
+\midrule
+Import (6\,810 docs)  & \cellwin{2\,801,2} & 50\,961,7 & DynamoDB & 18,2$\times$ \\
+Create (1 doc)         & 15,6               & \cellwin{9,3}   & Riak & 1,7$\times$ \\
+Read (1 doc)           & 8,5                & \cellwin{2,7}   & Riak & 3,1$\times$ \\
+Update (1 doc)         & 21,7               & \cellwin{6,9}   & Riak & 3,1$\times$ \\
+Delete (1 doc)         & 10,0               & \cellwin{7,8}   & Riak & 1,3$\times$ \\
+Export (6\,810 docs)   & \cellwin{855,5}    & 17\,735,1 & DynamoDB & 20,7$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Consommation RAM}
+
+\begin{table}[H]
+\centering
+\caption{DynamoDB vs Riak -- Consommation RAM}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Op\'eration} & \textbf{DynamoDB (MB)} & \textbf{Riak (MB)} & \textbf{Gagnant} \\
+\midrule
+Import  & 3,82 & \cellwin{0,00} & Riak \\
+Create  & 0,00 & 0,00           & \'Egalit\'e \\
+Read    & 0,00 & 0,00           & \'Egalit\'e \\
+Update  & 0,00 & 0,00           & \'Egalit\'e \\
+Delete  & 0,00 & 0,00           & \'Egalit\'e \\
+Export  & 5,75 & \cellwin{0,00} & Riak \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Consommation CPU}
+
+\begin{table}[H]
+\centering
+\caption{DynamoDB vs Riak -- Consommation CPU}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Op\'eration} & \textbf{DynamoDB (\%)} & \textbf{Riak (\%)} & \textbf{Gagnant} \\
+\midrule
+Import  & 52,4 & \cellwin{42,6} & Riak \\
+Create  & 69,7 & \cellwin{47,9} & Riak \\
+Read    & 97,6 & \cellwin{0,0}  & Riak \\
+Update  & \cellwin{54,1} & 57,9 & DynamoDB \\
+Delete  & 80,1 & \cellwin{45,5} & Riak \\
+Export  & 61,0 & \cellwin{53,0} & Riak \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────
+\section{Analyse des r\'esultats}
+
+\subsection{Op\'erations massives (Import / Export)}
+
+DynamoDB domine nettement les op\'erations sur de grands volumes de donn\'ees :
+\begin{itemize}
+    \item \textbf{Import} : 2,8\,s vs 51\,s -- DynamoDB est 18 fois plus rapide gr\^ace \`a son \texttt{batch\_writer} qui envoie automatiquement des lots de 25 items en parall\`ele, tandis que Riak n\'ecessite un PUT HTTP individuel par document.
+    \item \textbf{Export} : 856\,ms vs 17,7\,s -- DynamoDB utilise un \texttt{scan} pagin\'e efficace qui retourne les donn\'ees en quelques requ\^etes, alors que Riak exige de lister toutes les cl\'es puis de faire un GET par cl\'e (6\,810 requ\^etes HTTP s\'equentielles).
+\end{itemize}
+
+\subsection{Op\'erations unitaires (CRUD)}
+
+Riak excelle sur les op\'erations unitaires, remportant Create, Read, Update et Delete :
+\begin{itemize}
+    \item \textbf{Read} : 2,7\,ms vs 8,5\,ms -- Riak est 3 fois plus rapide gr\^ace \`a son API HTTP l\'eg\`ere et sa r\'eponse directe sans s\'erialisation interm\'ediaire (contrairement \`a \texttt{boto3} qui passe par le SDK AWS).
+    \item \textbf{Update} : 6,9\,ms vs 21,7\,ms -- Malgr\'e le pattern read-modify-write de Riak (3 requ\^etes HTTP), il reste plus rapide que l'\texttt{update\_item} de DynamoDB via le SDK \texttt{boto3}.
+    \item \textbf{Create/Delete} : Riak est environ 1,5 fois plus rapide gr\^ace \`a la faible latence de son API HTTP native.
+\end{itemize}
+
+\subsection{Consommation de ressources}
+
+Riak est beaucoup plus \'econome c\^ot\'e client :
+\begin{itemize}
+    \item \textbf{RAM} : Riak ne consomme quasiment pas de RAM suppl\'ementaire c\^ot\'e client. DynamoDB consomme 3,8 MB pour l'import et 5,75 MB pour l'export via le SDK \texttt{boto3}.
+    \item \textbf{CPU} : Riak consomme moins de CPU sur 5/6 op\'erations. Le SDK \texttt{boto3} g\'en\`ere une surcharge CPU importante (signature AWS, parsing des r\'eponses JSON typ\'ees).
+\end{itemize}
+
+\subsection{Facteurs explicatifs}
+
+\begin{table}[H]
+\centering
+\caption{Facteurs de performance -- DynamoDB vs Riak}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Facteur} & \textbf{DynamoDB Local} & \textbf{Riak KV} \\
+\midrule
+Protocole client  & SDK boto3 (overhead signature AWS) & HTTP REST direct (l\'eger) \\
+Support batch     & batch\_writer (25 items/lot)        & Pas de batch HTTP natif \\
+Scan/Export       & scan pagin\'e efficace              & list\_keys + GET unitaire \\
+Latence unitaire  & 10--20 ms (overhead SDK)            & 3--9 ms (HTTP direct) \\
+S\'erialisation   & Types DynamoDB (S, N, M\ldots)      & JSON natif \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ─────────────────────────────────────────────────────────────
+\section{Synth\`ese de l'\'etude 2}
+
+\subsection{Tableau r\'ecapitulatif}
+
+\begin{table}[H]
+\centering
+\caption{R\'ecapitulatif -- DynamoDB vs Riak}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Crit\`ere} & \textbf{DynamoDB} & \textbf{Riak} & \textbf{Gagnant} \\
+\midrule
+Victoires temps      & 2/6            & \textbf{4/6}  & Riak \\
+Import massif        & \textbf{2\,801 ms} & 50\,962 ms & DynamoDB \\
+Export massif        & \textbf{856 ms}    & 17\,735 ms & DynamoDB \\
+CRUD unitaire (moy.) & 14,0 ms        & \textbf{6,7 ms} & Riak \\
+RAM client           & Plus \'elev\'ee & Quasi-nulle   & Riak \\
+CPU client           & Plus \'elev\'e  & Plus faible   & Riak \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Classement}
+
+\paragraph{1\textsuperscript{er} -- Riak KV} remporte 4 op\'erations sur 6 en temps d'ex\'ecution et offre la plus faible consommation de ressources c\^ot\'e client. Son API HTTP REST native est tr\`es efficace pour les acc\`es cl\'e-valeur unitaires.
+\begin{itemize}
+    \item \textbf{Forces} : CRUD unitaire tr\`es rapide (2,7\,ms en lecture), faible empreinte RAM/CPU, API HTTP simple et directe, architecture distribu\'ee (haute disponibilit\'e).
+    \item \textbf{Faiblesses} : Pas de batch import natif (51\,s pour 6\,810 docs), export tr\`es lent (requ\^ete par cl\'e), pas de scan/query avanc\'e.
+\end{itemize}
+
+\paragraph{2\textsuperscript{e} -- DynamoDB Local} domine nettement sur les op\'erations de masse gr\^ace \`a son \texttt{batch\_writer} et son scan pagin\'e. Le SDK \texttt{boto3} ajoute cependant un overhead significatif pour les op\'erations unitaires.
+\begin{itemize}
+    \item \textbf{Forces} : Import batch tr\`es rapide (2,8\,s), export scan pagin\'e efficace (856\,ms), mod\`ele de donn\'ees riche (UpdateExpression), \'ecosyst\`eme AWS complet.
+    \item \textbf{Faiblesses} : Overhead du SDK \texttt{boto3} sur les op\'erations unitaires, consommation RAM/CPU plus \'elev\'ee, version locale diff\'erente des performances production AWS.
+\end{itemize}
+
+\subsection{Conclusion de l'\'etude cl\'e-valeur}
+
+\begin{table}[H]
+\centering
+\caption{Recommandations -- \'Etude 2}
+\begin{tabular}{ll}
+\toprule
+\textbf{Cas d'usage} & \textbf{Recommandation} \\
+\midrule
+Op\'erations CRUD unitaires rapides   & Riak KV \\
+Import/Export massif                   & DynamoDB \\
+Faible consommation ressources         & Riak KV \\
+\'Ecosyst\`eme et int\'egration cloud  & DynamoDB (AWS) \\
+Haute disponibilit\'e distribu\'ee     & Riak KV \\
+Requ\^etes avanc\'ees (filtres, index) & DynamoDB (GSI, LSI) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bigskip
+\noindent Pour un cas d'usage cl\'e-valeur pur avec des acc\`es unitaires fr\'equents, \textbf{Riak KV} est le meilleur choix gr\^ace \`a sa latence minimale et sa faible empreinte. Pour des charges de travail mixtes avec des imports/exports massifs ou une int\'egration dans l'\'ecosyst\`eme AWS, \textbf{DynamoDB} est recommand\'e.
+
+\bigskip
+\noindent\textit{Note : DynamoDB Local est une \'emulation locale du service AWS. Les performances en production sur AWS peuvent \^etre tr\`es diff\'erentes (latence r\'eseau, provisionnement de capacit\'e, DAX caching, etc.).}
+
+
+\end{document}

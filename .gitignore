@@ -1,0 +1,56 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ===== Virtual environments =====
+.venv/
+venv/
+env/
+*.conda
+.conda/
+
+# ===== LaTeX auxiliary files =====
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.nav
+*.snm
+*.vrb
+
+# ===== IDE / Editor =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ===== Exports (large JSON files) =====
+exports/*.json
+
+# ===== Docker volumes (if local) =====
+docker-data/
+
+# ===== Temporary / misc =====
+*.tmp
+*.bak
+
+
